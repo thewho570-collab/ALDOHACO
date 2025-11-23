@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة التحكم - مجموعة الدوحة</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- React & ReactDOM -->
+    <script type="importmap">
+    {
+      "imports": {
+        "react": "https://esm.sh/react@18.2.0",
+        "react-dom/client": "https://esm.sh/react-dom@18.2.0/client",
+        "lucide-react": "https://esm.sh/lucide-react@0.263.1"
+      }
+    }
+    </script>
+    <style>
+        /* Custom Scrollbar for better look */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+        
+        /* Animation utilities */
+        .animate-fadeIn {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+        .animate-slideIn {
+            animation: slideIn 0.3s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-10px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+    </style>
+    <script type="module">
+        import React, { useState } from 'react';
+        import ReactDOM from 'react-dom/client';
+        import { 
+            Monitor, ShieldCheck, Award, Lock, Zap, Globe, ArrowRightLeft, 
+            LayoutDashboard, Video, Palette, Calendar, ChevronLeft, 
+            CheckCircle, PlayCircle, Menu, X
+        } from 'lucide-react';
+
+        const DohaMotionDashboard = () => {
+            const [activeTab, setActiveTab] = useState('strategy');
+            const [selectedCategory, setSelectedCategory] = useState(null);
+            const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+            const toggleMobileMenu = () => setIsMobileMenuOpen(!isMobileMenuOpen);
+            const closeMobileMenu = () => setIsMobileMenuOpen(false);
+
+            // Function to handle tab switching and closing mobile menu
+            const handleTabChange = (tab) => {
+                setActiveTab(tab);
+                setSelectedCategory(null);
+                closeMobileMenu();
+            };
+
+            const categories = [
+                {
+                    id: 'professionalism',
+                    title: 'الاحترافية',
+                    icon: React.createElement(Monitor, { className: "w-6 h-6" }),
+                    count: 4,
+                    color: 'bg-slate-800',
+                    description: 'إظهار النظام، التكنولوجيا، والهدوء المؤسسي.',
+                    videos: [
+                        { id: 1, title: 'غرفة العمليات', visual: 'شاشات رقمية حديثة، بيئة نظيفة', vo: 'الدقة ليست خياراً بل أساس' },
+                        { id: 2, title: 'النظام المؤسسي', visual: 'مقارنة الفوضى vs النظام', vo: 'ننهي عهد العشوائية' },
+                        { id: 3, title: 'الخبرة البشرية', visual: 'شخصيات بزي رسمي تحلل بيانات', vo: 'فريق خبراء وليس مجرد موظفين' },
+                        { id: 4, title: 'الاستقرار السعري', visual: 'ميزان ذهبي مستقر', vo: 'نمنحك الثبات وسط التقلبات' }
+                    ]
+                },
+                {
+                    id: 'commitment',
+                    title: 'الالتزام',
+                    icon: React.createElement(Award, { className: "w-6 h-6" }),
+                    count: 4,
+                    color: 'bg-indigo-700',
+                    description: 'القانونية، الشفافية، واحترام العقود.',
+                    videos: [
+                        { id: 5, title: 'الغطاء القانوني', visual: 'ختم البنك المركزي كدرع حماية', vo: 'نعمل تحت مظلة القانون' },
+                        { id: 6, title: 'كلمة واحدة', visual: 'مصافحة تتحول لعقد موثق', vo: 'الالتزام عملتنا الأولى' },
+                        { id: 7, title: 'الشفافية المالية', visual: 'عدسة مكبرة على فاتورة واضحة', vo: 'لا رسوم خفية' },
+                        { id: 8, title: 'الامتثال الدولي', visual: 'خريطة العالم وخطوط الامتثال', vo: 'نطبق أعلى المعايير الدولية' }
+                    ]
+                },
+                {
+                    id: 'reliability',
+                    title: 'الموثوقية',
+                    icon: React.createElement(ShieldCheck, { className: "w-6 h-6" }),
+                    count: 3,
+                    color: 'bg-teal-700',
+                    description: 'بناء الثقة النفسية والتقنية.',
+                    videos: [
+                        { id: 9, title: 'أمن المعلومات', visual: 'تشفير بيانات وخزنة رقمية', vo: 'أسرار أعمالك في مأمن' },
+                        { id: 10, title: 'تاريخ من الثقة', visual: 'عداد سنوات ونمو المبنى', vo: 'سنوات من الخبرة المتراكمة' },
+                        { id: 11, title: 'الشريك المعتمد', visual: 'الشعار كعمود ارتكاز', vo: 'خيارك الأول في الأوقات الصعبة' }
+                    ]
+                },
+                {
+                    id: 'safety',
+                    title: 'الأمان',
+                    icon: React.createElement(Lock, { className: "w-6 h-6" }),
+                    count: 3,
+                    color: 'bg-emerald-700',
+                    description: 'إزالة المخاوف المالية والمادية.',
+                    videos: [
+                        { id: 12, title: 'الملاءة المالية', visual: 'خزائن ضخمة ومؤشرات سيولة', vo: 'قوة مالية تمنحك راحة البال' },
+                        { id: 13, title: 'الأمان المكاني', visual: 'كاميرات وبيئة آمنة', vo: 'سلم واستلم وأنت مطمئن' },
+                        { id: 14, title: 'إدارة المخاطر', visual: 'مظلة تحمي من عواصف السوق', vo: 'لا نغامر بأموالك' }
+                    ]
+                },
+                {
+                    id: 'speed',
+                    title: 'السرعة',
+                    icon: React.createElement(Zap, { className: "w-6 h-6" }),
+                    count: 2,
+                    color: 'bg-amber-700',
+                    description: 'تقدير وقت العميل (Time is Money).',
+                    videos: [
+                        { id: 15, title: 'دورة العمل', visual: 'ساعة توقيت ومسار سريع', vo: 'وقتك هو رأسمالك' },
+                        { id: 16, title: 'السرعة الرقمية', visual: 'ضغطة زر تتحول لإشعار', vo: 'تصل قبل أن تغادر مكانك' }
+                    ]
+                },
+                {
+                    id: 'spread',
+                    title: 'الانتشار',
+                    icon: React.createElement(Globe, { className: "w-6 h-6" }),
+                    count: 2,
+                    color: 'bg-sky-700',
+                    description: 'القرب الجغرافي والوصول.',
+                    videos: [
+                        { id: 17, title: 'خريطة الفروع', visual: 'دبابيس على خريطة العراق', vo: 'نحن بقربك أينما تكون' },
+                        { id: 18, title: 'الوصول عن بعد', visual: 'تطبيق هاتفي 24/7', vo: 'خدماتنا تصلك أينما كنت' }
+                    ]
+                },
+                {
+                    id: 'remittance',
+                    title: 'توفر الحوالات',
+                    icon: React.createElement(ArrowRightLeft, { className: "w-6 h-6" }),
+                    count: 2,
+                    color: 'bg-purple-700',
+                    description: 'الشمولية والحلول المتكاملة.',
+                    videos: [
+                        { id: 19, title: 'شبكة العالم', visual: 'خطوط طيران للعواصم التجارية', vo: 'بوابتك للتجارة العالمية' },
+                        { id: 20, title: 'الحلول المتكاملة', visual: 'سلة تجمع كل الخدمات', vo: 'كل الحلول تحت سقف واحد' }
+                    ]
+                }
+            ];
+
+            const renderContent = () => {
+                switch (activeTab) {
+                    case 'strategy':
+                        return (
+                            React.createElement("div", { className: "space-y-8 animate-fadeIn" },
+                                React.createElement("div", { className: "bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-gray-100" },
+                                    React.createElement("h2", { className: "text-2xl font-bold text-gray-800 mb-6 border-b pb-4" }, "المعادلة الاستراتيجية"),
+                                    React.createElement("div", { className: "flex flex-col md:flex-row items-center justify-center gap-4 bg-gray-50 p-6 md:p-8 rounded-xl border border-dashed border-gray-300" },
+                                        React.createElement("div", { className: "text-center" },
+                                            React.createElement("span", { className: "block text-2xl md:text-3xl font-bold text-slate-800 mb-2" }, "مجموعة الدوحة"),
+                                            React.createElement("span", { className: "text-sm text-gray-500" }, "الكيان")
+                                        ),
+                                        React.createElement("div", { className: "text-2xl font-bold text-gray-400 rotate-90 md:rotate-0" }, "="),
+                                        React.createElement("div", { className: "grid grid-cols-2 md:grid-cols-4 gap-4 w-full md:w-auto" },
+                                            ['الأمان', 'الاحترافية', 'الالتزام', 'الانتشار'].map((item, idx) => (
+                                                React.createElement("div", { key: idx, className: "bg-white px-4 md:px-6 py-3 rounded-lg shadow-sm text-center border border-gray-200 font-semibold text-gray-700 text-sm md:text-base" }, item)
+                                            ))
+                                        )
+                                    )
+                                ),
+                                React.createElement("div", { className: "grid md:grid-cols-2 gap-6" },
+                                    React.createElement("div", { className: "bg-white p-6 rounded-2xl shadow-sm border border-gray-100" },
+                                        React.createElement("h3", { className: "text-lg font-bold text-gray-800 mb-4 flex items-center gap-2" },
+                                            React.createElement(CheckCircle, { className: "w-5 h-5 text-green-500" }),
+                                            "الهدف العام"
+                                        ),
+                                        React.createElement("p", { className: "text-gray-600 leading-relaxed" },
+                                            "هندسة الانطباع الذهني لدى الجمهور العراقي لترسيخ مكانة المجموعة كالمكان الأكثر أماناً واحترافية، واستخدام الموشن غرافيك لضمان السيطرة الكاملة على الهوية البصرية."
+                                        )
+                                    ),
+                                    React.createElement("div", { className: "bg-white p-6 rounded-2xl shadow-sm border border-gray-100" },
+                                        React.createElement("h3", { className: "text-lg font-bold text-gray-800 mb-4 flex items-center gap-2" },
+                                            React.createElement(CheckCircle, { className: "w-5 h-5 text-slate-700" }),
+                                            "الجمهور المستهدف"
+                                        ),
+                                        React.createElement("ul", { className: "space-y-3" },
+                                            ['التجار الكبار والمستثمرون', 'الشركات الصغيرة والمتوسطة (SMEs)', 'أصحاب رؤوس الأموال'].map((item, i) => (
+                                                React.createElement("li", { key: i, className: "flex items-center gap-2 text-gray-600" },
+                                                    React.createElement("div", { className: "w-1.5 h-1.5 shrink-0 rounded-full bg-gray-400" }),
+                                                    item
+                                                )
+                                            ))
+                                        )
+                                    )
+                                )
+                            )
+                        );
+
+                    case 'videos':
+                        return (
+                            React.createElement("div", { className: "space-y-6 animate-fadeIn" },
+                                !selectedCategory ? (
+                                    React.createElement("div", { className: "grid md:grid-cols-2 lg:grid-cols-3 gap-6" },
+                                        categories.map((cat) => (
+                                            React.createElement("button", {
+                                                key: cat.id,
+                                                onClick: () => setSelectedCategory(cat),
+                                                className: "group bg-white p-6 rounded-2xl shadow-sm border border-gray-100 hover:shadow-md hover:border-slate-200 transition-all text-right w-full"
+                                            },
+                                                React.createElement("div", { className: "flex items-center justify-between mb-4" },
+                                                    React.createElement("div", { className: `p-3 rounded-lg text-white ${cat.color}` },
+                                                        cat.icon
+                                                    ),
+                                                    React.createElement("span", { className: "bg-gray-100 text-gray-600 text-xs px-3 py-1 rounded-full font-medium" },
+                                                        `${cat.count} فيديوهات`
+                                                    )
+                                                ),
+                                                React.createElement("h3", { className: "text-xl font-bold text-gray-800 mb-2 group-hover:text-slate-700 transition-colors" },
+                                                    cat.title
+                                                ),
+                                                React.createElement("p", { className: "text-sm text-gray-500 line-clamp-2" },
+                                                    cat.description
+                                                )
+                                            )
+                                        ))
+                                    )
+                                ) : (
+                                    React.createElement("div", { className: "animate-slideIn" },
+                                        React.createElement("button", {
+                                            onClick: () => setSelectedCategory(null),
+                                            className: "flex items-center gap-2 text-gray-500 hover:text-slate-600 mb-6 transition-colors"
+                                        },
+                                            React.createElement(ChevronLeft, { className: "w-4 h-4" }),
+                                            "العودة للقائمة الرئيسية"
+                                        ),
+                                        React.createElement("div", { className: "bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden" },
+                                            React.createElement("div", { className: `p-6 ${selectedCategory.color} text-white` },
+                                                React.createElement("div", { className: "flex items-center gap-4" },
+                                                    React.createElement("div", { className: "p-3 bg-white/20 rounded-xl backdrop-blur-sm" },
+                                                        selectedCategory.icon
+                                                    ),
+                                                    React.createElement("div", null,
+                                                        React.createElement("h2", { className: "text-xl md:text-2xl font-bold" }, selectedCategory.title),
+                                                        React.createElement("p", { className: "opacity-90 mt-1 text-sm md:text-base" }, selectedCategory.description)
+                                                    )
+                                                )
+                                            ),
+                                            React.createElement("div", { className: "p-4 md:p-6" },
+                                                React.createElement("div", { className: "grid gap-4" },
+                                                    selectedCategory.videos.map((video) => (
+                                                        React.createElement("div", { key: video.id, className: "flex flex-col md:flex-row gap-4 p-4 rounded-xl bg-gray-50 hover:bg-gray-100 transition-colors border border-gray-100" },
+                                                            React.createElement("div", { className: "flex items-center justify-center w-12 h-12 rounded-full bg-white text-gray-400 font-bold border border-gray-200 shrink-0" },
+                                                                String(video.id).padStart(2, '0')
+                                                            ),
+                                                            React.createElement("div", { className: "flex-1" },
+                                                                React.createElement("h4", { className: "text-lg font-bold text-gray-800 mb-1" }, video.title),
+                                                                React.createElement("div", { className: "grid md:grid-cols-2 gap-4 mt-3" },
+                                                                    React.createElement("div", { className: "bg-white p-3 rounded-lg border border-gray-200 text-sm" },
+                                                                        React.createElement("span", { className: "block text-xs font-bold text-slate-600 mb-1" }, "المشهد البصري"),
+                                                                        video.visual
+                                                                    ),
+                                                                    React.createElement("div", { className: "bg-white p-3 rounded-lg border border-gray-200 text-sm" },
+                                                                        React.createElement("span", { className: "block text-xs font-bold text-indigo-600 mb-1" }, "التعليق الصوتي"),
+                                                                        `"${video.vo}"`
+                                                                    )
+                                                                )
+                                                            )
+                                                        )
+                                                    ))
+                                                )
+                                            )
+                                        )
+                                    )
+                                )
+                            )
+                        );
+
+                    case 'specs':
+                        return (
+                            React.createElement("div", { className: "space-y-6 animate-fadeIn" },
+                                React.createElement("div", { className: "bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-gray-100" },
+                                    React.createElement("h2", { className: "text-xl font-bold text-gray-800 mb-6" }, "المواصفات الفنية (Art Direction)"),
+                                    React.createElement("div", { className: "grid md:grid-cols-3 gap-8" },
+                                        React.createElement("div", { className: "text-center p-4 bg-gray-50 md:bg-transparent rounded-xl" },
+                                            React.createElement("div", { className: "w-16 h-16 mx-auto bg-slate-100 rounded-full flex items-center justify-center text-slate-700 mb-4" },
+                                                React.createElement(Palette, { className: "w-8 h-8" })
+                                            ),
+                                            React.createElement("h3", { className: "font-bold text-gray-800 mb-2" }, "نمط الرسم"),
+                                            React.createElement("p", { className: "text-sm text-gray-500" },
+                                                "مودرن رسمي (Modern Corporate). خطوط هندسية نظيفة، تدرجات لونية بسيطة."
+                                            )
+                                        ),
+                                        React.createElement("div", { className: "text-center p-4 bg-gray-50 md:bg-transparent rounded-xl" },
+                                            React.createElement("div", { className: "w-16 h-16 mx-auto bg-amber-50 rounded-full flex items-center justify-center text-amber-600 mb-4" },
+                                                React.createElement(Video, { className: "w-8 h-8" })
+                                            ),
+                                            React.createElement("h3", { className: "font-bold text-gray-800 mb-2" }, "نمط التحريك"),
+                                            React.createElement("p", { className: "text-sm text-gray-500" },
+                                                "انتقالات سلسة (Morphing). إيقاع متوسط السرعة يوحي بالثقة والجدية."
+                                            )
+                                        ),
+                                        React.createElement("div", { className: "text-center p-4 bg-gray-50 md:bg-transparent rounded-xl" },
+                                            React.createElement("div", { className: "w-16 h-16 mx-auto bg-indigo-50 rounded-full flex items-center justify-center text-indigo-600 mb-4" },
+                                                React.createElement(PlayCircle, { className: "w-8 h-8" })
+                                            ),
+                                            React.createElement("h3", { className: "font-bold text-gray-800 mb-2" }, "الصوت"),
+                                            React.createElement("p", { className: "text-sm text-gray-500" },
+                                                "تعليق صوتي فصيح مبسط أو عراقي رسمي. مؤثرات رقمية ناعمة."
+                                            )
+                                        )
+                                    )
+                                ),
+                                React.createElement("div", { className: "bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-gray-100" },
+                                    React.createElement("h2", { className: "text-xl font-bold text-gray-800 mb-6" }, "لوحة الألوان المقترحة"),
+                                    React.createElement("div", { className: "flex flex-wrap gap-4 justify-center" },
+                                        React.createElement("div", { className: "flex flex-col items-center gap-2" },
+                                            React.createElement("div", { className: "w-16 h-16 md:w-20 md:h-20 rounded-full bg-slate-800 shadow-lg" }),
+                                            React.createElement("span", { className: "text-xs font-medium" }, "الأسود الحجري"),
+                                            React.createElement("span", { className: "text-[10px] text-gray-400" }, "الفخامة والثبات")
+                                        ),
+                                        React.createElement("div", { className: "flex flex-col items-center gap-2" },
+                                            React.createElement("div", { className: "w-16 h-16 md:w-20 md:h-20 rounded-full bg-yellow-500 shadow-lg" }),
+                                            React.createElement("span", { className: "text-xs font-medium" }, "الذهبي"),
+                                            React.createElement("span", { className: "text-[10px] text-gray-400" }, "القيمة")
+                                        ),
+                                        React.createElement("div", { className: "flex flex-col items-center gap-2" },
+                                            React.createElement("div", { className: "w-16 h-16 md:w-20 md:h-20 rounded-full bg-gray-100 border border-gray-200 shadow-sm" }),
+                                            React.createElement("span", { className: "text-xs font-medium" }, "الأبيض/الرمادي"),
+                                            React.createElement("span", { className: "text-[10px] text-gray-400" }, "الوضوح")
+                                        )
+                                    )
+                                )
+                            )
+                        );
+
+                    case 'timeline':
+                        return (
+                            React.createElement("div", { className: "space-y-6 animate-fadeIn" },
+                                React.createElement("div", { className: "bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-gray-100" },
+                                    React.createElement("h2", { className: "text-xl font-bold text-gray-800 mb-8" }, "الجدول الزمني للإنتاج (Batches)"),
+                                    React.createElement("div", { className: "relative" },
+                                        React.createElement("div", { className: "absolute top-0 bottom-0 right-8 w-1 bg-gray-100 hidden md:block" }),
+                                        React.createElement("div", { className: "space-y-8" },
+                                            React.createElement("div", { className: "relative flex flex-col md:flex-row gap-6 items-start" },
+                                                React.createElement("div", { className: "hidden md:flex items-center justify-center w-16 h-16 rounded-full bg-slate-100 text-slate-800 font-bold z-10 shrink-0 border-4 border-white shadow-sm" }, "01"),
+                                                React.createElement("div", { className: "flex-1 bg-gray-50 p-6 rounded-xl border border-gray-200 w-full" },
+                                                    React.createElement("div", { className: "flex justify-between items-start mb-2" },
+                                                        React.createElement("h3", { className: "text-lg font-bold text-gray-800" }, "الدفعة الأولى: التأسيس"),
+                                                        React.createElement("span", { className: "bg-slate-200 text-slate-800 text-xs px-2 py-1 rounded font-medium" }, "الأسبوع 1-2")
+                                                    ),
+                                                    React.createElement("p", { className: "text-gray-600 mb-4 text-sm" }, "بناء الهوية البصرية المتحركة وإنتاج فيديوهات محور \"الاحترافية\"."),
+                                                    React.createElement("div", { className: "flex gap-2 flex-wrap" },
+                                                        categories[0].videos.map(v => (
+                                                            React.createElement("span", { key: v.id, className: "text-xs bg-white border border-gray-200 px-2 py-1 rounded text-gray-500" }, v.title)
+                                                        ))
+                                                    )
+                                                )
+                                            ),
+                                            React.createElement("div", { className: "relative flex flex-col md:flex-row gap-6 items-start" },
+                                                React.createElement("div", { className: "hidden md:flex items-center justify-center w-16 h-16 rounded-full bg-indigo-100 text-indigo-600 font-bold z-10 shrink-0 border-4 border-white shadow-sm" }, "02"),
+                                                React.createElement("div", { className: "flex-1 bg-gray-50 p-6 rounded-xl border border-gray-200 w-full" },
+                                                    React.createElement("div", { className: "flex justify-between items-start mb-2" },
+                                                        React.createElement("h3", { className: "text-lg font-bold text-gray-800" }, "الدفعة الثانية: الثقة والأمان"),
+                                                        React.createElement("span", { className: "bg-indigo-100 text-indigo-700 text-xs px-2 py-1 rounded font-medium" }, "الأسبوع 3-4")
+                                                    ),
+                                                    React.createElement("p", { className: "text-gray-600 mb-4 text-sm" }, "إنتاج فيديوهات محاور \"الالتزام\" و \"الأمان\"."),
+                                                    React.createElement("div", { className: "flex gap-2 flex-wrap" },
+                                                        React.createElement("span", { className: "text-xs bg-white border border-gray-200 px-2 py-1 rounded text-gray-500" }, "الغطاء القانوني"),
+                                                        React.createElement("span", { className: "text-xs bg-white border border-gray-200 px-2 py-1 rounded text-gray-500" }, "الملاءة المالية"),
+                                                        React.createElement("span", { className: "text-xs bg-white border border-gray-200 px-2 py-1 rounded text-gray-500" }, "...والمزيد")
+                                                    )
+                                                )
+                                            ),
+                                            React.createElement("div", { className: "relative flex flex-col md:flex-row gap-6 items-start" },
+                                                React.createElement("div", { className: "hidden md:flex items-center justify-center w-16 h-16 rounded-full bg-teal-100 text-teal-600 font-bold z-10 shrink-0 border-4 border-white shadow-sm" }, "03"),
+                                                React.createElement("div", { className: "flex-1 bg-gray-50 p-6 rounded-xl border border-gray-200 w-full" },
+                                                    React.createElement("div", { className: "flex justify-between items-start mb-2" },
+                                                        React.createElement("h3", { className: "text-lg font-bold text-gray-800" }, "الدفعة الثالثة: التوسع"),
+                                                        React.createElement("span", { className: "bg-teal-100 text-teal-700 text-xs px-2 py-1 rounded font-medium" }, "الأسبوع 5-6")
+                                                    ),
+                                                    React.createElement("p", { className: "text-gray-600 mb-4 text-sm" }, "استكمال باقي المحاور: الموثوقية، السرعة، الانتشار."),
+                                                    React.createElement("div", { className: "flex gap-2 flex-wrap" },
+                                                        React.createElement("span", { className: "text-xs bg-white border border-gray-200 px-2 py-1 rounded text-gray-500" }, "إطلاق كامل الحملة")
+                                                    )
+                                                )
+                                            )
+                                        )
+                                    )
+                                )
+                            )
+                        );
+                    
+                    default:
+                        return null;
+                }
+            };
+
+            const SidebarContent = () => React.createElement("div", { className: "flex flex-col h-full" },
+                React.createElement("div", { className: "p-6 border-b border-gray-100 flex justify-between items-center" },
+                    React.createElement("div", null,
+                        React.createElement("h1", { className: "text-xl font-bold text-gray-900" }, "مجموعة الدوحة"),
+                        React.createElement("p", { className: "text-xs text-gray-500 mt-1" }, "خطة الموشن غرافيك")
+                    ),
+                    // Close button for mobile only
+                    isMobileMenuOpen && React.createElement("button", { onClick: closeMobileMenu, className: "md:hidden p-2 text-gray-500 hover:bg-gray-100 rounded-lg" },
+                        React.createElement(X, { className: "w-5 h-5" })
+                    )
+                ),
+                React.createElement("nav", { className: "flex-1 p-4 space-y-2 overflow-y-auto" },
+                    React.createElement("button", {
+                        onClick: () => handleTabChange('strategy'),
+                        className: `w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${activeTab === 'strategy' ? 'bg-gray-100 text-gray-900 font-semibold shadow-sm' : 'text-gray-600 hover:bg-gray-50'}`
+                    },
+                        React.createElement(LayoutDashboard, { className: "w-5 h-5" }),
+                        "الاستراتيجية"
+                    ),
+                    React.createElement("button", {
+                        onClick: () => handleTabChange('videos'),
+                        className: `w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${activeTab === 'videos' ? 'bg-gray-100 text-gray-900 font-semibold shadow-sm' : 'text-gray-600 hover:bg-gray-50'}`
+                    },
+                        React.createElement(Video, { className: "w-5 h-5" }),
+                        "توزيع الفيديوهات"
+                    ),
+                    React.createElement("button", {
+                        onClick: () => handleTabChange('specs'),
+                        className: `w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${activeTab === 'specs' ? 'bg-gray-100 text-gray-900 font-semibold shadow-sm' : 'text-gray-600 hover:bg-gray-50'}`
+                    },
+                        React.createElement(Palette, { className: "w-5 h-5" }),
+                        "المواصفات الفنية"
+                    ),
+                    React.createElement("button", {
+                        onClick: () => handleTabChange('timeline'),
+                        className: `w-full flex items-center gap-3 px-4 py-3 rounded-xl transition-all ${activeTab === 'timeline' ? 'bg-gray-100 text-gray-900 font-semibold shadow-sm' : 'text-gray-600 hover:bg-gray-50'}`
+                    },
+                        React.createElement(Calendar, { className: "w-5 h-5" }),
+                        "الجدول الزمني"
+                    )
+                ),
+                React.createElement("div", { className: "p-4 border-t border-gray-100 mt-auto" },
+                    React.createElement("div", { className: "bg-slate-800 rounded-xl p-4 text-white text-center" },
+                        React.createElement("p", { className: "text-xs opacity-70 mb-1" }, "إجمالي الفيديوهات"),
+                        React.createElement("p", { className: "text-2xl font-bold" }, "20")
+                    )
+                )
+            );
+
+            return (
+                React.createElement("div", { className: "min-h-screen bg-gray-50 font-sans text-right", dir: "rtl" },
+                    // Mobile Header
+                    React.createElement("div", { className: "bg-white border-b border-gray-200 p-4 md:hidden flex justify-between items-center sticky top-0 z-20 shadow-sm" },
+                        React.createElement("h1", { className: "font-bold text-gray-800" }, "مجموعة الدوحة"),
+                        React.createElement("button", { 
+                            onClick: toggleMobileMenu,
+                            className: "p-2 bg-gray-100 rounded-lg hover:bg-gray-200 transition-colors" 
+                        },
+                            React.createElement(Menu, { className: "w-5 h-5 text-gray-700" })
+                        )
+                    ),
+
+                    React.createElement("div", { className: "flex flex-col md:flex-row min-h-screen relative" },
+                        
+                        // Desktop Sidebar (Always visible on desktop)
+                        React.createElement("div", { className: "hidden md:flex flex-col w-64 bg-white border-l border-gray-200 fixed right-0 h-full shadow-sm z-10" },
+                            React.createElement(SidebarContent)
+                        ),
+
+                        // Mobile Sidebar Drawer (Overlay + Content)
+                        isMobileMenuOpen && React.createElement("div", { className: "md:hidden fixed inset-0 z-50 flex justify-end" },
+                            // Backdrop
+                            React.createElement("div", { 
+                                className: "fixed inset-0 bg-black/30 backdrop-blur-sm animate-fadeIn",
+                                onClick: closeMobileMenu
+                            }),
+                            // Drawer Content
+                            React.createElement("div", { className: "relative w-64 h-full bg-white shadow-2xl animate-slideIn flex flex-col" },
+                                React.createElement(SidebarContent)
+                            )
+                        ),
+
+                        // Main Content
+                        React.createElement("div", { className: "flex-1 md:mr-64 p-4 md:p-8 overflow-y-auto w-full" },
+                            React.createElement("div", { className: "max-w-5xl mx-auto" },
+                                React.createElement("header", { className: "mb-6 md:mb-8" },
+                                    React.createElement("h2", { className: "text-2xl md:text-3xl font-bold text-gray-900 mb-2" },
+                                        activeTab === 'strategy' && 'الملخص الاستراتيجي',
+                                        activeTab === 'videos' && 'مصفوفة الفيديوهات',
+                                        activeTab === 'specs' && 'الهوية الفنية',
+                                        activeTab === 'timeline' && 'خارطة الطريق'
+                                    ),
+                                    React.createElement("p", { className: "text-sm md:text-base text-gray-500" },
+                                        activeTab === 'strategy' && 'الهدف، الجمهور، والمعادلة الأساسية للمشروع.',
+                                        activeTab === 'videos' && 'توزيع الـ 20 فيديو على المحاور السبعة الرئيسية.',
+                                        activeTab === 'specs' && 'الأسلوب البصري والصوتي المعتمد للإنتاج.',
+                                        activeTab === 'timeline' && 'مراحل التسليم والإنتاج المجدولة.'
+                                    )
+                                ),
+                                renderContent()
+                            )
+                        )
+                    )
+                )
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(React.createElement(DohaMotionDashboard));
+    </script>
+</head>
+<body class="bg-gray-50">
+    <div id="root"></div>
+</body>
+</html>
